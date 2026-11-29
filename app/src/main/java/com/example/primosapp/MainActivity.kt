@@ -9,6 +9,9 @@ import androidx.appcompat.app.AppCompatActivity
 
 class MainActivity : AppCompatActivity() {
 
+    // Límite para que la app no se bloquee con números muy grandes
+    private val limiteMaximo = 1000000
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
@@ -17,30 +20,50 @@ class MainActivity : AppCompatActivity() {
         val btnCalcular = findViewById<Button>(R.id.btnCalcular)
         val tvResultado = findViewById<TextView>(R.id.tvResultado)
 
-
         btnCalcular.setOnClickListener {
-
-            val entrada = etNumero.text.toString().trim()
-
             try {
-                val numero = entrada.toInt()
-                // Aquí va la lógica para calcular números primos
-                if (numero <= 0) {
-                    Toast.makeText(this, "Introduce un número positivo", Toast.LENGTH_SHORT).show()
-                } else {
-                    val primos = calcularPrimos(numero)
-                    tvResultado.text = if (primos.isEmpty()) {
-                        "No hay primos menores que $numero"
-                    } else {
-                        primos.joinToString(", ")
-                    }
+                val entrada = etNumero.text.toString().trim()
+
+                if (entrada.isEmpty()) {
+                    mostrarError(tvResultado, getString(R.string.error_vacio))
+                    return@setOnClickListener
                 }
-            } catch (e: NumberFormatException) {
-                Toast.makeText(this, "El dato introducido no es un número", Toast.LENGTH_SHORT)
-                    .show()
+
+                val numero = entrada.toIntOrNull()
+                if (numero == null) {
+                    mostrarError(tvResultado, getString(R.string.error_no_numero, entrada))
+                    return@setOnClickListener
+                }
+
+                if (numero <= 0) {
+                    mostrarError(tvResultado, getString(R.string.error_positivo))
+                    return@setOnClickListener
+                }
+
+                if (numero > limiteMaximo) {
+                    mostrarError(tvResultado, getString(R.string.error_limite))
+                    return@setOnClickListener
+                }
+
+                val primos = calcularPrimos(numero)
+                tvResultado.text = if (primos.isEmpty()) {
+                    getString(R.string.sin_primos, numero)
+                } else {
+                    primos.joinToString(", ")
+                }
+            } catch (e: Exception) {
+                // Cualquier error inesperado se muestra sin cerrar la app
+                mostrarError(tvResultado, getString(R.string.error_inesperado, e.message ?: ""))
             }
         }
     }
+
+    // Muestra el mensaje de error en la etiqueta y en un Toast
+    private fun mostrarError(tvResultado: TextView, mensaje: String) {
+        tvResultado.text = mensaje
+        Toast.makeText(this, mensaje, Toast.LENGTH_SHORT).show()
+    }
+
     private fun calcularPrimos(limite: Int): List<Int> {
         val primos = mutableListOf<Int>()
         for (n in 2 until limite) {
@@ -48,6 +71,7 @@ class MainActivity : AppCompatActivity() {
         }
         return primos
     }
+
     private fun esPrimo(n: Int): Boolean {
         if (n < 2) return false
         var i = 2

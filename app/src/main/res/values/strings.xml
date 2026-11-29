@@ -1,3 +1,12 @@
 <resources>
     <string name="app_name">PrimosApp</string>
+    <string name="hint_numero">Introduce un número</string>
+    <string name="btn_calcular">Calcular primos</string>
+    <string name="resultado_inicial">Resultado</string>
+    <string name="error_vacio">Introduce un número antes de calcular</string>
+    <string name="error_no_numero">\"%1$s\" no es un número válido</string>
+    <string name="error_positivo">Introduce un número positivo</string>
+    <string name="error_limite">Introduce un número menor o igual que 1.000.000</string>
+    <string name="sin_primos">No hay primos menores que %1$d</string>
+    <string name="error_inesperado">Error inesperado: %1$s</string>
 </resources>
